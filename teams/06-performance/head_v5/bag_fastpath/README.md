@@ -2,6 +2,14 @@
 
 For identity codec matrices, `forward_bags` can form its byte-position lookup by rearranging the projection weights. Other codecs and compiled execution use the existing contractions. The identity decision is cached and recomputed if either codec buffer changes or is replaced.
 
+## Basis
+
+The `onehot8192` codec uses identity byte and position matrices, as described in `teams/04-ke2/output_shape.md`. TST bag inputs average token embeddings as described in section 3.1 of [Efficient Pre-Training with Token Superposition](https://arxiv.org/abs/2605.06546).
+
+## Gradient coverage
+
+Run `python teams/06-performance/head_v5/bag_fastpath/gradient_coverage.py`. Both the identity path and fallback report `projection.weight: nonzero` with and without the optional residual. With the residual enabled both also report `res_w2.weight: nonzero` and `res_w1.weight: zero`. The latter is expected at initialization because `res_w2` is initialized to zero. No trainable parameter has a `None` gradient in these runs.
+
 Run the CPU checks from the repository root:
 
 ```sh
